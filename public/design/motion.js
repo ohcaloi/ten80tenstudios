@@ -9,8 +9,8 @@ const svg = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag
 /* Runs a looping animation only while its section is on screen */
 const whileSeen = (el, anim) => { anim.pause(); new IntersectionObserver(([e]) => e.isIntersecting ? anim.play() : anim.pause()).observe(el); };
 
-/* 1. Opening: the hourglass draws itself, the sand runs, it tumbles in 3D, then a 10 / 80 / 10 curtain lifts.
-   About five seconds, once per visit. A click, key press or scroll fast-forwards it. */
+/* 1. Opening: a penny-size logo coin flips and glitches on black, then a 10 / 80 / 10 curtain lifts.
+   About eight seconds, once per visit. A click, key press or scroll fast-forwards it. */
 function heroIn(tl, at) {
   tl.from('.hero h1', { yPercent: 18, autoAlpha: 0, duration: .9, ease: 'power4.out' }, at)
     .from('.hero mark', { backgroundSize: '0% 100%', duration: .7, stagger: .12, ease: 'power3.inOut' }, at + .3)
@@ -22,28 +22,24 @@ let seen = false; try { seen = sessionStorage.getItem('t80-intro'); sessionStora
 if (seen || scrollY > 50 || location.hash) { root.classList.remove('intro-on'); }
 else {
   const o = document.createElement('div'); o.className = 'loader'; o.setAttribute('aria-hidden', 'true');
-  const word = [...'Ten80Ten Design'].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   const grains = Array.from({ length: 26 }, (_, i) => `<circle class="grain" cx="${966 + (i * 37 % 34)}" cy="820" r="${9 + i % 3 * 3}"/>`).join('');
   o.innerHTML = `<div class="l-cols l-back"><i></i><i></i><i></i></div>
-  <div class="l-cols l-front"><i><p><b>10</b><span>You start it</span></p></i><i><p><b>80</b><span>We build it</span></p></i><i><p><b>10</b><span>You approve it</span></p></i></div>
-  <div class="l-glow"></div><u class="l-ring"></u><u class="l-ring"></u><u class="l-ring"></u><canvas class="l-gl"></canvas>
+  <div class="l-cols l-front"><i></i><i></i><i></i></div>
+  <u class="l-ring"></u><u class="l-ring"></u><u class="l-ring"></u><canvas class="l-gl"></canvas><canvas class="l-hud"></canvas>
   <svg viewBox="0 0 1982 1876"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#ff6a26"/><stop offset="1" stop-color="#c7c179"/></linearGradient><clipPath id="lc"><rect class="drain" x="500" y="380" width="1000" height="520"/></clipPath></defs>
   <path class="ghost" d="M864 802 500 275H1480L485 1600H1495L1116 1103"/><g clip-path="url(#lc)"><path class="sand" d="M670 380H1300L962 845z"/></g>${grains}<path class="pile" d="M1008 1262 1176 1461H840z"/>
   <path class="z" d="M864 802 500 275H1480L485 1600H1495L1116 1103" fill="none" stroke="url(#lg)" stroke-width="122" stroke-miterlimit="10"/><circle class="spark s2" r="90"/><circle class="spark" r="34"/></svg>
-  <div class="l-word">${word}</div><div class="l-num"><b>0</b>%</div><div class="l-skip">Click to skip</div>`;
+  <div class="l-skip">Click to skip</div>`;
   document.body.append(o); root.classList.remove('intro-on');
-  const z = o.querySelector('.z'), len = z.getTotalLength(), sparks = o.querySelectorAll('.spark'), num = o.querySelector('.l-num b'), q = { v: 0, n: 0 };
+  const z = o.querySelector('.z'), len = z.getTotalLength(), sparks = o.querySelectorAll('.spark'), q = { v: 0 };
   const draw = () => { const p = z.getPointAtLength(q.v * len); gsap.set(sparks, { attr: { cx: p.x, cy: p.y } }); };
-  const count = () => { num.textContent = Math.round(q.n); }; draw();
-  gsap.set('.loader svg,.l-ring,.l-glow', { xPercent: -50, yPercent: -50 });
-  /* 3D hourglass. Without WebGL the flat drawing above shows. */
-  const g = window.load3d && load3d(o.querySelector('.l-gl')), tick = t => { g.s.draw = q.v; g.render(t); };
+  draw();
+  gsap.set('.loader svg,.l-ring', { xPercent: -50, yPercent: -50 });
+  /* 3D coin. Without WebGL the flat drawing above shows. */
+  const g = window.load3d && load3d(o.querySelector('.l-gl'), o.querySelector('.l-hud')), tick = t => { g.s.draw = q.v; g.render(t); };
   if (g) { o.classList.add('is-3d'); gsap.ticker.add(tick); }
   const tl = gsap.timeline({ onComplete: () => { if (g) { gsap.ticker.remove(tick); g.end(); } o.remove(); off(); } });
-  tl.from('.l-front i', { '--line': 0, duration: 1.1, stagger: .14, ease: 'power3.inOut' }, 0)
-    .from('.l-front p', { yPercent: 130, autoAlpha: 0, duration: .8, stagger: .14, ease: 'power4.out' }, .35)
-    .from('.l-num,.l-skip', { autoAlpha: 0, duration: .5 }, .3)
-    .fromTo('.l-glow', { scale: .3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2.4, ease: 'power2.out' }, .2)
+  tl.from('.l-skip', { autoAlpha: 0, duration: .5 }, .3)
     .from('.ghost', { autoAlpha: 0, duration: .7 }, .15)
     .fromTo('.loader svg', { scale: .86 }, { scale: 1, duration: 3.2, ease: 'power1.out' }, 0)
     /* draw, with a spark leading the line */
@@ -51,13 +47,6 @@ else {
     .from('.z', { drawSVG: 0, duration: 1.6, ease: 'power2.inOut' }, .35)
     .to(q, { v: 1, duration: 1.6, ease: 'power2.inOut', onUpdate: draw }, .35)
     .to(sparks, { attr: { r: 190 }, autoAlpha: 0, duration: .45, ease: 'power2.out' }, 1.95)
-    /* count in three steps: 10, 80, 10 */
-    .to(q, { n: 10, duration: .8, ease: 'power2.inOut', onUpdate: count }, .4)
-    .to(q, { n: 90, duration: 1.5, ease: 'power1.inOut', onUpdate: count }, 1.35)
-    .to(q, { n: 100, duration: .55, ease: 'power2.out', onUpdate: count }, 3)
-    .to('.l-front i:nth-child(1)', { '--fill': 1, duration: .8, ease: 'power2.inOut' }, .4)
-    .to('.l-front i:nth-child(2)', { '--fill': 1, duration: 1.5, ease: 'power1.inOut' }, 1.35)
-    .to('.l-front i:nth-child(3)', { '--fill': 1, duration: .55, ease: 'power2.out' }, 3)
     /* sand */
     .from('.sand', { autoAlpha: 0, y: -60, duration: .5, ease: 'power2.out' }, 1.35)
     .to('.drain', { attr: { y: 850 }, duration: 1.45, ease: 'power1.in' }, 1.8)
@@ -65,42 +54,50 @@ else {
     .to('.grain', { y: 610, x: i => i * 53 % 90 - 11, duration: .55, stagger: .055, ease: 'power2.in' }, 1.75)
     .to('.grain', { opacity: 0, duration: .05, stagger: .055 }, 2.28)
     .from('.pile', { scale: 0, transformOrigin: '50% 100%', duration: 1.4, ease: 'power1.out' }, 2.2)
-    /* name */
-    .from('.l-word span', { yPercent: 60, z: -260, rotationX: -110, transformPerspective: 600, transformOrigin: '50% 50% -30px', autoAlpha: 0, duration: .8, stagger: .03, ease: 'back.out(1.6)' }, 2.5)
     /* turn over, with rings */
-    .to('.loader svg', { rotation: 360, duration: 1.05, ease: 'back.inOut(1.3)' }, 3.5)
-    .fromTo('.l-ring', { scale: .25, autoAlpha: .9 }, { scale: 2.6, autoAlpha: 0, duration: 1.3, stagger: .16, ease: 'power2.out', immediateRender: false }, 3.95)
-    .to('.l-glow', { scale: 1.5, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 3.8)
+    .to('.loader svg', { rotation: 360, duration: 1.05, ease: 'back.inOut(1.3)' }, 5.05)
+    .fromTo('.l-ring', { scale: .25, autoAlpha: .9 }, { scale: 2.6, autoAlpha: 0, duration: 1.3, stagger: .16, ease: 'power2.out', immediateRender: false }, 5.5)
     /* fly through it */
-    .to('.l-word span', { yPercent: -120, autoAlpha: 0, duration: .45, stagger: .018, ease: 'power3.in' }, 4.55)
-    .to('.l-num,.l-skip', { autoAlpha: 0, duration: .3 }, 4.6)
-    .to('.loader svg', { scale: 7, autoAlpha: 0, duration: .8, ease: 'power3.in' }, 4.65)
-    .to('.l-glow', { autoAlpha: 0, duration: .5 }, 5)
+    .to('.l-skip', { autoAlpha: 0, duration: .3 }, 6.15)
+    .to('.loader svg', { scale: 7, autoAlpha: 0, duration: .8, ease: 'power3.in' }, 6.2)
     /* the columns swing up like shutters */
-    .to('.l-front i', { rotationX: -94, transformOrigin: '50% 0%', duration: 1.05, stagger: .1, ease: 'power3.inOut' }, 4.95)
-    .to('.l-back i', { rotationX: -94, transformOrigin: '50% 0%', duration: 1.05, stagger: .1, ease: 'power3.inOut' }, 5.15);
+    .to('.l-front i', { rotationX: -94, transformOrigin: '50% 0%', duration: 1.05, stagger: .1, ease: 'power3.inOut' }, 6.5)
+    .to('.l-back i', { rotationX: -94, transformOrigin: '50% 0%', duration: 1.05, stagger: .1, ease: 'power3.inOut' }, 6.7);
   if (g) tl
-    .to(g.s, { spark: 1, duration: .25 }, .25).to(g.s, { spark: 0, duration: .45 }, 1.95)
-    .to(g.s, { rx: .16, ry: .42, duration: 2.3, ease: 'power2.inOut' }, 0)
-    .to(g.s, { cam: 4.7, duration: 3.4, ease: 'sine.inOut' }, 0)
-    .fromTo(g.s, { top: 0 }, { top: 1, duration: .55, ease: 'back.out(1.4)' }, 1.4)
-    .to(g.s, { top: 0, duration: 1.4, ease: 'power1.in', immediateRender: false }, 1.8)
-    .fromTo(g.s, { sand: 0 }, { sand: 2.2, duration: 1.55, ease: 'none', immediateRender: false }, 1.75)
-    .to(g.s, { pile: 1, duration: 1.2, ease: 'power1.out' }, 2.05)
-    .to(g.s, { ry: -.38, duration: 1.5, ease: 'sine.inOut' }, 2.3)
-    .to(g.s, { ringIn: 1, duration: 1.3, ease: 'power3.out' }, 2.3)
-    /* tumble head over heels */
-    .to(g.s, { rx: '+=' + Math.PI * 2, ry: Math.PI * 2, duration: 1.15, ease: 'back.inOut(1.1)' }, 3.2)
-    .to(g.s, { ringOut: 1, duration: .8, ease: "power2.in" }, 3.95)
-    /* the camera flies through the middle */
-    .to(g.s, { cam: .15, duration: 1.05, ease: "power2.in" }, 4.3).to(g.s, { rush: 1, duration: 1.05, ease: "power2.in" }, 4.3)
-    .to(g.s, { rz: .5, duration: 1.05, ease: "power2.in" }, 4.3).to(g.s, { alpha: 0, duration: .3 }, 5.1);
-  heroIn(tl, 5.35);
-  const skip = () => { if (tl.time() < 4.6) tl.timeScale(5); }, ev = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+    /* tossed up, spinning, and caught */
+    .fromTo(g.s, { y: () => innerHeight * .62 }, { y: 0, duration: 1.25, ease: 'back.out(1.5)' }, 0)
+    .fromTo(g.s, { ry: -Math.PI * 7 - .4, rx: .9 }, { ry: -.42, rx: .12, duration: 1.7, ease: 'power3.out' }, 0)
+    .to(g.s, { hud: 1, duration: .4 }, 1)
+    /* blue glitch, clean silver */
+    .fromTo(g.s, { tint: 0 }, { tint: 1, slice: .7, wave: .8, chroma: 1.6, duration: .16, immediateRender: false }, 1.05)
+    .to(g.s, { tint: 0, slice: 0, wave: 0, chroma: .4, duration: .35 }, 1.35)
+    /* text characters */
+    .to(g.s, { ascii: 1, hud: 0, duration: .14, ease: 'none' }, 2).to(g.s, { ascii: 0, hud: 1, duration: .18, ease: 'none' }, 2.5)
+    /* slow flip past the edge, with heat colours, to the back */
+    .to(g.s, { ry: Math.PI / 2 - .25, duration: .8, ease: 'power2.inOut' }, 2.35).to(g.s, { ry: Math.PI - .12, duration: .9, ease: 'power3.inOut' }, 3)
+    .to(g.s, { lit: .6, duration: .5 }, 2.5).to(g.s, { lit: 1.15, therm: .85, slice: .35, duration: .2 }, 3.05)
+    .to(g.s, { therm: 0, lit: 1, duration: .3 }, 3.55)
+    .to(g.s, { tint: .7, wave: 1, slice: .75, chroma: 1.8, duration: .2 }, 3.65).to(g.s, { tint: 0, wave: 0, slice: 0, chroma: .4, duration: .4 }, 3.95)
+    /* squares off and tips over while a light bar passes */
+    .to(g.s, { square: 1, duration: .35, ease: 'power3.inOut' }, 4.15).to(g.s, { rz: -.3, rx: -.35, duration: 1, ease: 'power2.inOut' }, 4.15).to(g.s, { ry: Math.PI * 2 + .3, duration: .5, ease: 'power2.inOut' }, 4.1)
+    .fromTo(g.s, { bar: 1.2 }, { bar: -.2, duration: .95, ease: 'sine.inOut' }, 4.2)
+    /* rings of light, green glitch, then a wire cube */
+    .fromTo(g.s, { rings: .5 }, { rings: 1, duration: .5, ease: 'back.out(2)' }, 4.85).to(g.s, { wire: 1, slice: .3, duration: .3, ease: 'none' }, 4.85).to(g.s, { glow: .9, duration: .3 }, 4.85)
+    .to(g.s, { green: 1, tint: .75, slice: .6, chroma: 2.4, duration: .12 }, 5.2).to(g.s, { tint: 0, slice: .05, chroma: .6, duration: .2 }, 5.42)
+    .to(g.s, { fill: 1, duration: .35 }, 5.3)
+    .to(g.s, { cube: 1, duration: .18 }, 5.7)
+    /* back to the logo coin, which flies at the camera */
+    .set(g.s, { square: 0, rz: 0, rx: .1, ry: -1.1 }, 5.9)
+    .to(g.s, { wire: 0, duration: .22, ease: 'none' }, 6).to(g.s, { ry: 0, rx: 0, duration: .6, ease: 'power2.out' }, 6)
+    .to(g.s, { hud: 0, duration: .2 }, 5.95)
+    .to(g.s, { zoom: 34, duration: .85, ease: 'power3.in' }, 6.1).to(g.s, { chroma: 3, duration: .6 }, 6.2)
+    .to(g.s, { alpha: 0, duration: .25 }, 6.72);
+  heroIn(tl, 6.9);
+  const skip = () => { if (tl.time() < 6.1) tl.timeScale(5); }, ev = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
   ev.forEach(e => addEventListener(e, skip, { passive: true }));
   function off() { ev.forEach(e => removeEventListener(e, skip)); }
-  tl.call(() => tl.timeScale(1), null, 4.95);
-  setTimeout(() => tl.progress(1), 10000); /* never hold the page on a slow device */
+  tl.call(() => tl.timeScale(1), null, 6.5);
+  setTimeout(() => tl.progress(1), 12000); /* never hold the page on a slow device */
 }
 
 /* 2. Tool logos: CSS moves them, and only while they are on screen */
