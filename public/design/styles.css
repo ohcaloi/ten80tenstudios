@@ -228,3 +228,19 @@ footer input,footer select,footer textarea{border-color:#fff}
 .fill-num b{font:400 clamp(3.4rem,5.4vw,5.4rem)/.9 "Instrument Serif",serif;font-variant-numeric:tabular-nums}
 @media(max-width:860px){.has-tube .reel-copy{top:88px;translate:none;max-width:none;right:var(--pad)}.has-tube .reel-copy h2{font-size:clamp(2rem,8.6vw,3rem);margin-bottom:14px}.fill-steps{margin-top:18px;gap:8px 18px}.has-tube .fill-num{bottom:24px;right:auto;left:var(--pad)}}
 .reel-copy{z-index:1}
+
+/* Tool logos */
+.tools{background:#262626;color:#d9d9d9;padding:clamp(64px,7vw,104px) 0 clamp(64px,6.5vw,100px);overflow:hidden}
+.tools-mark{display:block;width:32px;height:36px;margin:0 auto;fill:#4d4d4d}
+.tools-view{position:relative;overflow:hidden;width:min(1400px,86vw);margin:clamp(64px,7.5vw,120px) auto clamp(44px,4vw,64px)}
+.tools-view::before,.tools-view::after{content:"";position:absolute;inset:0 auto 0 0;width:min(160px,18%);z-index:1;background:linear-gradient(90deg,#262626,#26262600)}
+.tools-view::after{inset:0 0 0 auto;transform:scaleX(-1)}
+.tools-row,.tools-row ul{display:flex;width:max-content}
+.tools-row li{padding-inline:clamp(26px,4.2vw,72px)}
+.tools-row img{display:block;width:clamp(140px,12.5vw,200px);height:auto;filter:brightness(0) invert(.85)}
+.tools-row{animation:tools 48s linear infinite paused}.tools.go .tools-row{animation-play-state:running}.tools .tools-view:hover .tools-row{animation-play-state:paused}
+@keyframes tools{to{transform:translateX(-50%)}}
+.tools p{width:min(310px,80vw);margin:0 auto;padding:15px 14px;border-block:1px solid #4d4d4d;text-align:center;text-transform:uppercase;font:600 13px/1.2 Inter,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+.tools-mark path{animation:mark 1.8s ease-in-out infinite paused}.tools.go .tools-mark path{animation-play-state:running}.tools-mark path+path{animation-delay:.15s}
+@keyframes mark{50%{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.tools-row,.tools-mark path{animation:none}.tools-row,.tools-row ul:first-child{width:100%}.tools-row ul:first-child{flex-wrap:wrap;justify-content:center;gap:24px 0}.tools-row ul+ul,.tools-view::before,.tools-view::after{display:none}}

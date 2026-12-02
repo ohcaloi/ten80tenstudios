@@ -32,6 +32,9 @@ else {
   setTimeout(() => tl.progress(1), 5500); /* never hold the page on a slow device */
 }
 
+/* 2. Tool logos: CSS moves them, and only while they are on screen */
+new IntersectionObserver(([e]) => $('.tools').classList.toggle('go', e.isIntersecting)).observe($('.tools'));
+
 /* 3. Big headings rise line by line */
 document.fonts.ready.then(() => {
   $$('.big').forEach(h => SplitText.create(h, { type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true, onSplit: s => gsap.from(s.lines, { yPercent: 115, rotation: 2, transformOrigin: '0 100%', duration: 1, stagger: .12, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 86%', once: true } }) }));
