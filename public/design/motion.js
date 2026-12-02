@@ -109,6 +109,13 @@ document.fonts.ready.then(() => {
   ScrollTrigger.refresh();
 });
 
+/* The Expertise card: black boxes wipe in behind the words */
+gsap.timeline({ scrollTrigger: { trigger: '.x-card', start: 'top 78%', once: true } })
+  .from('.x-name', { clipPath: 'inset(0 100% 0 0)', duration: .7, ease: 'power3.inOut', clearProps: 'clipPath' }, 0)
+  .from('.x-card mark', { backgroundSize: '0% 100%', duration: .7, stagger: .12, ease: 'power3.inOut' }, .1)
+  .from('.x-ask, .x-note, .x-side dl', { x: -18, autoAlpha: 0, duration: .6, stagger: .1, ease: 'power3.out' }, .2);
+gsap.from('.expertise summary', { y: 40, autoAlpha: 0, duration: .7, stagger: .07, ease: 'power3.out', clearProps: 'all', scrollTrigger: { trigger: '.expertise .acc', start: 'top 88%', once: true } });
+
 /* 4. Service art */
 const brand = $('.p-brand svg'), guides = $('g', brand);
 whileSeen(brand, gsap.timeline({ repeat: -1, repeatDelay: 1.5 }).fromTo($$('*', guides), { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.4, stagger: .15, ease: 'power2.inOut' }).to($$('*', guides), { drawSVG: '100% 100%', duration: 1, stagger: .1, ease: 'power2.in' }, '+=3'));
